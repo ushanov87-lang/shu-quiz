@@ -253,6 +253,11 @@ def validate(doc):
     keys = ('id','type','title','options','correct','correctAnswers','duration','explanation','media','layout','body','final','background','elements','hidden','optionColors')
     clean = dict(name=doc['name'].strip(),settings=dict(countdown=countdown,minPoints=low,maxPoints=high,scoreMode=mode), theme={k:theme[k] for k in ('bg','accent','background','backgrounds','font','audio') if k in theme},
                  slides=[{k:s[k] for k in keys if k in s} for s in slides])
+    if 'defaultDuration' in settings:
+        duration = settings['defaultDuration']
+        if type(duration) is not int or not 5 <= duration <= 300:
+            raise ValueError('Время ответа от 5 до 300 секунд')
+        clean['settings']['defaultDuration'] = duration
     return clean
 
 
@@ -314,7 +319,7 @@ def media(name):
 
 @app.get('/api/health')
 def health():
-    return jsonify(ok=True,product='shu-quiz',version='0.3.1',build='clock-sync',serverTime=time.time())
+    return jsonify(ok=True,product='shu-quiz',version='0.3.2',build='quiz-controls',serverTime=time.time())
 
 
 @app.post('/api/login')

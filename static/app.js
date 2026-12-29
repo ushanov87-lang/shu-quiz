@@ -309,7 +309,9 @@ function editor() {
   );
   ["question", "info", "leaderboard"].forEach((t, i) =>
     on(["#add-question", "#add-info", "#add-ranking"][i], "click", () => {
-      edit.slides.splice(editIndex + 1, 0, newSlide(t));
+      const added = newSlide(t);
+      if (t === "question") added.duration = edit.settings?.defaultDuration ?? 15;
+      edit.slides.splice(editIndex + 1, 0, added);
       editIndex++;
       selected = "title";
       markDirty();
@@ -537,7 +539,7 @@ function slideHTML(
         cls,
         player ? "button" : "div",
         player
-          ? `data-choice="${i}" ${state?.phase !== "question" || my ? "disabled" : ""}`
+          ? `autocomplete="off" data-choice="${i}" ${state?.phase !== "question" || my ? "disabled" : ""}`
           : "",
       );
     });
@@ -832,11 +834,18 @@ function coordinateFields() {
   );
 }
 function themeInspector() {
+  const questions = edit.slides.filter(slide => slide.type === "question");
+  const times = new Set(questions.map(q => q.duration));
+  const common = times.size === 1 ? questions[0].duration :
+    times.size ? "" : edit.settings?.defaultDuration ?? 15;
   const t = edit.theme;
   t.audio ??= {};
   t.backgrounds ??= {};
   $("#inspector").innerHTML =
-    `<h3>Правила игры</h3><label>Подготовка перед вопросом, сек.</label><input id="rule-countdown" type="number" min="0" max="15" value="${edit.settings?.countdown ?? 5}"><label>Начисление очков</label><select id="rule-mode"><option value="speed" ${edit.settings?.scoreMode !== "flat" ? "selected" : ""}>Правильность + скорость</option><option value="flat" ${edit.settings?.scoreMode === "flat" ? "selected" : ""}>Только правильность</option></select><div class="coords"><div><label>Максимум очков</label><input id="rule-max" type="number" min="1" max="10000" value="${edit.settings?.maxPoints ?? 1000}"></div><div><label>Минимум очков</label><input id="rule-min" type="number" min="0" max="10000" value="${edit.settings?.minPoints ?? 100}"></div></div><p class="hint">Время ответа задаётся отдельно у каждого вопроса. Изменения правил применяются к следующим запускам игры.</p><h3>Оформление игры</h3><div class="coords"><div><label>Основной фон</label><input id="theme-bg" type="color" value="${esc(t.bg)}"></div><div><label>Акцент</label><input id="theme-accent" type="color" value="${esc(t.accent)}"></div></div><label>Шрифт</label><select id="theme-font"><option value="system" ${t.font === "system" ? "selected" : ""}>Современный</option><option value="serif" ${t.font === "serif" ? "selected" : ""}>Классический</option><option value="rounded" ${t.font === "rounded" ? "selected" : ""}>Мягкий</option></select>${themeBackgroundControls(t)}<h3>Звук экрана зала</h3><p class="hint">Короткие сигналы уже встроены. Можно заменить своими. Фоновая музыка — только твой файл. На телевизионном окне включи звук кнопкой.</p>${[
+    `<h3>Правила игры</h3>
+    <label for="all-duration">Время ответа для всех вопросов, сек.</label>
+    <div class="duration-row"><input id="all-duration" type="number" inputmode="numeric" min="5" max="300" required value="${common}" placeholder="Разное"><button id="apply-duration">Применить ко всем</button></div>
+    <p class="hint" id="duration-note" role="status">От 5 до 300 секунд. Время отдельного вопроса можно изменить на его слайде.</p><label>Подготовка перед вопросом, сек.</label><input id="rule-countdown" type="number" min="0" max="15" value="${edit.settings?.countdown ?? 5}"><label>Начисление очков</label><select id="rule-mode"><option value="speed" ${edit.settings?.scoreMode !== "flat" ? "selected" : ""}>Правильность + скорость</option><option value="flat" ${edit.settings?.scoreMode === "flat" ? "selected" : ""}>Только правильность</option></select><div class="coords"><div><label>Максимум очков</label><input id="rule-max" type="number" min="1" max="10000" value="${edit.settings?.maxPoints ?? 1000}"></div><div><label>Минимум очков</label><input id="rule-min" type="number" min="0" max="10000" value="${edit.settings?.minPoints ?? 100}"></div></div><p class="hint">Время ответа задаётся отдельно у каждого вопроса. Изменения правил применяются к следующим запускам игры.</p><h3>Оформление игры</h3><div class="coords"><div><label>Основной фон</label><input id="theme-bg" type="color" value="${esc(t.bg)}"></div><div><label>Акцент</label><input id="theme-accent" type="color" value="${esc(t.accent)}"></div></div><label>Шрифт</label><select id="theme-font"><option value="system" ${t.font === "system" ? "selected" : ""}>Современный</option><option value="serif" ${t.font === "serif" ? "selected" : ""}>Классический</option><option value="rounded" ${t.font === "rounded" ? "selected" : ""}>Мягкий</option></select>${themeBackgroundControls(t)}<h3>Звук экрана зала</h3><p class="hint">Короткие сигналы уже встроены. Можно заменить своими. Фоновая музыка — только твой файл. На телевизионном окне включи звук кнопкой.</p>${[
       ["background", "Фоновая музыка"],
       ["countdown", "Подготовка / отсчёт"],
       ["click", "Поступил ответ"],
@@ -856,6 +865,20 @@ function themeInspector() {
     maxPoints: 1000,
     scoreMode: "speed",
   };
+  const duration = $("#all-duration");
+  function applyDuration() {
+    if (!duration.reportValidity()) return;
+    const seconds = duration.valueAsNumber;
+    questions.forEach(q => { q.duration = seconds; });
+    edit.settings.defaultDuration = seconds;
+    markDirty();
+    renderCanvas();
+    $("#duration-note").textContent = "Установлено " + seconds + " сек. для всех вопросов, включая новые.";
+  }
+  on("#apply-duration", "click", applyDuration);
+  on("#all-duration", "keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); applyDuration(); }
+  });
   [
     ["#rule-countdown", "countdown"],
     ["#rule-min", "minPoints"],
@@ -979,7 +1002,7 @@ async function openLive(code) {
 }
 function renderLive() {
   const s = liveState;
-  root.innerHTML = `<div class="shell">${topbar("Сессии")}<div class="row spread"><div><div class="eyebrow">Прямой эфир · код ${s.code}</div><h2>${esc(s.name)}</h2></div><div class="row"><a href="/display/${s.code}" target="_blank" rel="noopener"><button>Экран зала</button></a><a href="/api/host/session/${s.code}/export"><button>Результаты CSV</button></a></div></div><div class="rehearsal-bar"><span>Репетиция в отдельных окнах</span><button id="test-player" class="small">Тестовый игрок</button><span class="hint">Создаст отдельное участие в новой вкладке.</span></div><div class="live-grid"><section><div id="live-canvas"></div><div class="status-line" id="live-status"></div><div class="live-actions" id="live-actions"></div><div class="timeline">${s.slides.map((slide, i) => `<button data-goto="${i}" class="${i === s.idx ? "active" : ""}"><span class="accent-text">${i + 1} · ${typeLabel(slide.type)}</span><br>${esc(slide.title.slice(0, 42))}</button>`).join("")}</div><p class="hint">Экран зала перенеси на телевизор, включи полноэкранный режим и звук. Этот пульт остаётся на ноутбуке. Подготовка перед вопросом: ${s.settings?.countdown ?? 5} сек.</p></section><aside class="live-sidebar"><div class="card"><p class="small muted">Участники</p><div class="live-counter" id="player-count"></div><div id="player-list" class="player-list"></div></div><div class="card" style="margin-top:16px"><h3>Приглашение</h3><p class="hint" id="join-url"></p><button id="copy-link" class="small">Скопировать ссылку</button><p class="hint">Для новой репетиции создай новое проведение. Очки предыдущей игры сохранятся отдельно.</p><button id="archive-session" class="ghost danger small">Завершить и убрать из списка</button></div></aside></div></div>`;
+  root.innerHTML = `<div class="shell">${topbar("Сессии")}<div class="row spread"><div><div class="eyebrow">Прямой эфир · код ${s.code}</div><h2>${esc(s.name)}</h2></div><div class="row"><a href="/display/${s.code}" target="_blank" rel="noopener"><button>Экран зала</button></a><a href="/api/host/session/${s.code}/export"><button>Результаты CSV</button></a></div></div><div class="rehearsal-bar"><span>Репетиция в отдельных окнах</span><button id="test-player" class="small">Тестовый игрок</button><span class="hint">Создаст отдельное участие в новой вкладке.</span></div><div class="live-grid"><section><div id="live-canvas"></div><div class="status-line" id="live-status"></div><div class="live-actions" id="live-actions"></div><div class="timeline">${s.slides.map((slide, i) => `<button data-goto="${i}" class="${i === s.idx ? "active" : ""}"><span class="accent-text">${i + 1} · ${typeLabel(slide.type)}</span><br>${esc(slide.title.slice(0, 42))}</button>`).join("")}</div><p class="hint">Экран зала перенеси на телевизор, включи полноэкранный режим и звук. Этот пульт остаётся на ноутбуке. Подготовка перед вопросом: ${s.settings?.countdown ?? 5} сек.</p></section><aside class="live-sidebar"><div id="finish-zone"></div><div class="card"><p class="small muted">Участники</p><div class="live-counter" id="player-count"></div><div id="player-list" class="player-list"></div></div><div class="card" style="margin-top:16px"><h3>Приглашение</h3><p class="hint" id="join-url"></p><button id="copy-link" class="small">Скопировать ссылку</button><p class="hint">Для новой репетиции создай новое проведение. Очки предыдущей игры сохранятся отдельно.</p><button id="archive-session" class="ghost danger small">Завершить и убрать из списка</button></div></aside></div></div>`;
   bindNav();
   updateLive(true);
   on("#test-player", "click", () =>
@@ -1023,7 +1046,9 @@ function updateLive(force = false) {
     $("#live-actions").innerHTML =
       s.phase === "lobby"
         ? '<button class="primary" data-command="next">Начать игру</button>'
-        : `<button class="primary" data-command="next" ${["countdown", "question", "closed"].includes(s.phase) || s.idx >= s.total - 1 ? "disabled" : ""}>Следующий слайд</button>${["countdown", "question"].includes(s.phase) ? '<button data-command="close">Закрыть ответы</button>' : ""}${s.phase === "closed" ? '<button class="primary" data-command="reveal">Показать правильный ответ</button>' : ""}${s.phase !== "finished" ? '<button class="ghost" data-command="finish">Завершить игру</button>' : ""}`;
+        : `<button class="primary" data-command="next" ${["countdown", "question", "closed"].includes(s.phase) || s.idx >= s.total - 1 ? "disabled" : ""}>Следующий слайд</button>${["countdown", "question"].includes(s.phase) ? '<button data-command="close">Закрыть ответы</button>' : ""}${s.phase === "closed" ? '<button class="primary" data-command="reveal">Показать правильный ответ</button>' : ""}`;
+    $("#finish-zone").innerHTML = ["lobby", "finished"].includes(s.phase) ? "" :
+      '<button class="finish-game" data-command="finish">Завершить игру</button>';
     $$("[data-command]").forEach(
       (b) =>
         (b.onclick = () => {
@@ -1291,7 +1316,7 @@ function renderPublic(s) {
     s.idx,
     s.phase,
     s.myAnswer,
-    null,
+    s.slide?.id,
     s.phase === "leaderboard" || s.phase === "finished" ? s.ranking : null,
     s.phase === "lobby" ? s.players?.map((p) => p.id).join(",") : null,
   ]);

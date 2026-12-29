@@ -48,7 +48,7 @@ button {
     background 0.15s,
     transform 0.15s;
 }
-button:hover {
+button:where(:not([data-choice])):hover {
   background: #32353d;
 }
 button:active {
@@ -2083,3 +2083,13 @@ a:focus-visible {
 .stage-bg.has-video:after {
   background: linear-gradient(120deg, #00000066, #00000040);
 }
+
+.duration-row { display:flex; align-items:center; gap:8px }
+.duration-row input { flex:1; min-width:0; width:0 }
+.duration-row button { padding:10px; font-size:13px }
+#finish-zone:empty { display:none }
+#finish-zone:not(:empty) { grid-column:1 / -1; display:flex; justify-content:flex-end; margin-bottom:16px }
+button.finish-game { background:#b92840; color:white; border:1px solid #ef6276 }
+button.finish-game:hover { background:#d1344e }
+.player-stage button[data-choice] { -webkit-tap-highlight-color:transparent; touch-action:manipulation }
+.player-stage button[data-choice]:disabled { transform:none }
