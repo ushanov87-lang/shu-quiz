@@ -314,7 +314,7 @@ def media(name):
 
 @app.get('/api/health')
 def health():
-    return jsonify(ok=True,product='shu-quiz',version='0.3.0',build='original-plus-realtime')
+    return jsonify(ok=True,product='shu-quiz',version='0.3.1',build='clock-sync',serverTime=time.time())
 
 
 @app.post('/api/login')
@@ -416,6 +416,7 @@ def get_session(code, at=None):
     s = dict(row)
     s['doc'] = json.loads(s['doc'])
     now = time.time() if at is None else at
+    s['_observed_at'] = now
     if s['phase'] == 'countdown' and now >= s['starts']:
         s['phase'] = 'question'
     if s['phase'] in ('countdown','question') and now >= s['ends']:
@@ -430,7 +431,7 @@ def scoreboard(s):
 
 
 def view(s, admin=False, player=None):
-    now = time.time()
+    now = s['_observed_at']
     phase = s['phase']
     result = dict(code=s['code'], name=s['doc']['name'], phase=phase, idx=s['idx'], total=len(s['doc']['slides']),
                   serverTime=now, starts=s['starts'], ends=s['ends'], theme=s['doc']['theme'], capacity=s['capacity'])

@@ -70,11 +70,16 @@ def run():
                 tokens=[request(f'/api/session/{code}/join',{'name':f'Игрок {i}'})['token'] for i in range(50)]
                 players=[channel(t) for t in tokens]
                 until(host_ws,lambda s:s.get('online')==50)
-                control('next')
+                initial=control('next')
+                def check_clock(state):
+                    assert state['starts']==initial['starts'] and state['ends']==initial['ends']
+                    assert state['ends']-state['starts']==5
+                check_clock(phase(host_ws,'countdown'))
                 for ws in players+[display]:
-                    s=phase(ws,'countdown');assert 'options' not in s['slide'] and slide['media'] in s['preload']
+                    s=phase(ws,'countdown');check_clock(s);assert 'options' not in s['slide'] and slide['media'] in s['preload']
                 for ws in players+[display]:
-                    s=phase(ws,'question');assert 'correct' not in s['slide'] and 'slides' not in s
+                    s=phase(ws,'question');check_clock(s);assert 'correct' not in s['slide'] and 'slides' not in s
+                check_clock(phase(host_ws,'question'))
                 def answer(pair):
                     i,t=pair
                     return request(f'/api/session/{code}/answer',dict(choice=i%2,slide_id=slide['id']),token=t)['accepted']
@@ -84,7 +89,8 @@ def run():
                 for i,ws in enumerate(players):
                     s=until(ws,lambda s:s.get('myAnswer'));assert s['myAnswer']=={'choice':i%2}
                 players[0].close();until(host_ws,lambda s:s.get('online')==49)
-                players[0]=channel(tokens[0]);assert until(players[0],lambda s:s.get('myAnswer'))['myAnswer']=={'choice':0}
+                players[0]=channel(tokens[0]);restored=until(players[0],lambda s:s.get('myAnswer'))
+                check_clock(restored);assert restored['myAnswer']=={'choice':0}
                 phase(display,'closed');control('reveal')
                 for ws in players+[display]:assert phase(ws,'reveal')['distribution'][:2]==[25,25]
                 control('finish');assert len(phase(display,'finished')['ranking'])==50

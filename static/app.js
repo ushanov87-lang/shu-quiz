@@ -969,8 +969,10 @@ async function openLive(code) {
   liveCode = code;
   liveState = null;
   try {
-    liveState = await api("/api/host/session/" + code);
-    renderLive();
+    const sent = performance.now();
+    const s = await api("/api/host/session/" + code, undefined, clockOptions());
+    if (liveCode !== code) return;
+    applyHost(s, sent);
   } catch (e) {
     toast(e.message);
   }
@@ -1065,23 +1067,41 @@ function updateLive(force = false) {
 async function hostControl(action, extra = {}) {
   if (!liveCode) return;
   try {
-    liveState = await api(`/api/host/session/${liveCode}/control`, {
+    const s = await api(`/api/host/session/${liveCode}/control`, {
       action,
       ...extra,
     });
-    setOffset(liveState);
-    updateLive();
+    applyHost(s);
   } catch (e) {
     toast(e.message);
   }
 }
-let offset = 0;
-function setOffset(s) {
-  offset = s.serverTime * 1000 - Date.now();
+// Anchor server time to the monotonic clock. A push has no measured
+// round trip, so it can bootstrap the clock but never reset a good sample.
+let offset = null, bestRTT = Infinity, sampledAt = -Infinity;
+const clockOptions = () => ({signal: window.AbortSignal?.timeout?.(6000)});
+function syncOffset(s, sent) {
+  const now = performance.now();
+  if (!Number.isFinite(s.serverTime)) return;
+  if (offset === null) offset = s.serverTime * 1000 - now;
+  const rtt = now - sent;
+  if (!Number.isFinite(rtt) || rtt < 0 || rtt >= 1800) return;
+  if (now - sampledAt < 30000 && rtt >= bestRTT) return;
+  offset = s.serverTime * 1000 - (sent + now) / 2;
+  bestRTT = rtt;
+  sampledAt = now;
+}
+function applyHost(s, sent) {
+  if (s.code !== liveCode || s.serverTime < (liveState?.serverTime || 0)) return;
+  syncOffset(s, sent);
+  liveState = s;
+  connection(true);
+  if ($("#live-canvas")) updateLive();
+  else renderLive();
 }
 function remaining(s) {
   const target = s.phase === "countdown" ? s.starts : s.ends;
-  return Math.max(0, Math.ceil((target * 1000 - (Date.now() + offset)) / 1000));
+  return Math.max(0, Math.ceil((target * 1000 - (performance.now() + offset)) / 1000));
 }
 function syncClock(s) {
   if (!s) return;
@@ -1181,23 +1201,39 @@ async function startPublic(code, player) {
   root.innerHTML = '<div class="auth muted">Подключаемся к игре…</div>';
   await pollPublic();
 }
+let warmed = [], warmKey = "";
+function applyPublic(s, sent) {
+  if (publicStopped || s.code !== publicCode || (joined && !s.me) ||
+      s.serverTime < (publicState?.serverTime || 0)) return;
+  syncOffset(s, sent);
+  connection(true);
+  publicState = s;
+  if (!isPlayer && s.phase === "countdown" && warmKey !== s.code + ":" + s.starts) {
+    warmKey = s.code + ":" + s.starts;
+    warmed = [...new Set((s.preload || []).map(safeMedia).filter(Boolean))].map(url => {
+      const video = /\.(mp4|webm)$/i.test(url);
+      const el = video ? document.createElement("video") : new Image();
+      if (video) { el.muted = true; el.preload = "auto"; el.playsInline = true; }
+      el.src = url;
+      return el;
+    });
+  }
+  if (isPlayer && !joined) return joinScreen(s);
+  renderPublic(s);
+  if (!isPlayer) audioState(s);
+}
 async function pollPublic() {
   if (!publicCode || publicStopped) return;
+  const token = playerToken, code = publicCode;
   try {
-    const sent = Date.now();
-    const s = await api("/api/session/" + publicCode, undefined, {
-      headers: playerToken ? { "X-Player-Token": playerToken } : {},
+    const sent = performance.now();
+    const s = await api("/api/session/" + code, undefined, {
+      ...clockOptions(),
+      headers: token ? { "X-Player-Token": token } : {},
     });
-    offset = s.serverTime * 1000 - (sent + Date.now()) / 2;
-    connection(true);
-    publicState = s;
-    if (isPlayer && !joined) {
-      joinScreen(s);
-      return;
-    }
-    renderPublic(s);
-    if (!isPlayer) audioState(s);
+    if (token === playerToken && code === publicCode) applyPublic(s, sent);
   } catch (e) {
+    if (token !== playerToken || code !== publicCode) return;
     if (e.status === 403) {
       publicStopped = true;
       root.innerHTML = `<div class="auth"><h2>${esc(e.message)}</h2><p class="muted">Обратись к ведущему.</p></div>`;
@@ -1416,12 +1452,9 @@ setInterval(async () => {
   polling = true;
   try {
     if (liveCode) {
-      const sent = Date.now();
-      const s = await api("/api/host/session/" + liveCode);
-      offset = s.serverTime * 1000 - (sent + Date.now()) / 2;
-      liveState = s;
-      connection(true);
-      updateLive();
+      const sent = performance.now();
+      const s = await api("/api/host/session/" + liveCode, undefined, clockOptions());
+      applyHost(s, sent);
     } else if (publicCode) await pollPublic();
   } catch (e) {
     connection(false);

@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../static/app.js'),'utf8').split(/\nconst path\s*=\s*location.pathname/)[0];
-const context={document:{querySelector:()=>({}),querySelectorAll:()=>[],addEventListener:()=>{}},
+const context={performance,document:{querySelector:()=>({}),querySelectorAll:()=>[],addEventListener:()=>{}},
   setInterval:()=>{},setTimeout:()=>{},clearTimeout:()=>{},window:{addEventListener:()=>{}},localStorage:{},sessionStorage:{},console};
 vm.createContext(context);
 vm.runInContext(source+'\nglobalThis.Q={slideHTML,boxes,safeMedia,rankingHTML,themeStyle,mediaHTML,backdrop,backgroundSource,backgroundRole,themeBackgroundControls,slideBackgroundControl,screenHTML,restoreBackground};',context);
