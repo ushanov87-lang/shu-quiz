@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+vendor/
+runtime/
+node_modules/
+__pycache__/
+*.pyc
+*.sqlite3*
+data/*
+!data/.gitkeep
+*.log
+*.zip
+*access*.pdf
+.DS_Store

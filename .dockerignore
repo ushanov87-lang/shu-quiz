@@ -1,0 +1,10 @@
+.env
+.venv
+__pycache__
+data/*-wal
+data/*-shm
+vendor
+runtime
+tests
+*.zip
+.git

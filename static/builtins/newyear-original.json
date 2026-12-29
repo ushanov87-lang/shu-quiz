@@ -1,0 +1,22 @@
+{
+  "name": "Новогодняя викторина — оригинал AhaSlides",
+  "settings": {"countdown":5,"minPoints":100,"maxPoints":1000,"scoreMode":"speed"},
+  "theme": {"bg":"#27704e","accent":"#f4cb69","font":"rounded","background":"","audio":{}},
+  "slides": [
+    {"id":"original-intro","type":"info","title":"Новогодняя Викторина","body":"Сканируй QR-код на экране входа, введи имя и присоединяйся.\nКаждый играет сам. Выбирай один вариант ответа.","media":"","layout":{"title":{"x":38,"y":22,"w":57,"h":24,"font":4.3},"body":{"x":38,"y":50,"w":54,"h":28,"font":2}} },
+    {"id":"original-q01","type":"question","title":"НЕМНОГО РАЗОМНЕМСЯ ! Сколько будет ДВА плюс ДВА умножить на ДВА ?","options":["8","6","Снегурочка","Куда тут нажимать?"],"correct":1,"duration":15,"media":"/media/shu-original-q01.png","layout":{}},
+    {"id":"original-rank01","type":"leaderboard","title":"Результаты разминки","final":false,"layout":{}},
+    {"id":"original-q02","type":"question","title":"В какой стране придумали наряжать елку игрушками?","options":["Россия","Германия","Финляндия","Казахстан"],"correct":1,"duration":15,"media":"/media/shu-original-q02.png","layout":{}},
+    {"id":"original-q03","type":"question","title":"В каком году была написана песенка «В лесу родилась елочка»?","options":["слова в 1903, 1905 музыка","1917 слова, 1924 музыка","1954 году и слова и музыка"],"correct":0,"duration":15,"media":"/media/shu-original-q03.png","layout":{}},
+    {"id":"original-q04","type":"question","title":"С какого года Новый Год стали отмечать 1 января?","options":["С 1700 года","с 1800 года","с 1900 года","Всегда так было !"],"correct":0,"duration":15,"media":"/media/shu-original-q04.png","layout":{}},
+    {"id":"original-q05","type":"question","title":"Кто из землян первым встречает Новый Год?","options":["Японцы","Казахстанцы","Американцы","Жители архипелага Фиджи"],"correct":3,"duration":15,"media":"/media/shu-original-q05.png","layout":{}},
+    {"id":"original-q06","type":"question","title":"Предположительное историческое имя Деда Мороза?","options":["Ялоупукки","Санта Клаус","Николай","Морозко"],"correct":2,"duration":15,"media":"/media/shu-original-q06.png","layout":{}},
+    {"id":"original-rank02","type":"leaderboard","title":"Промежуточные итоги","final":false,"layout":{}},
+    {"id":"original-q07","type":"question","title":"Предположительный возраст Деда Мороза?","options":["100 лет","1000 лет","2026 лет","Смотря кто в костюме"],"correct":1,"duration":15,"media":"/media/shu-original-q07.png","layout":{}},
+    {"id":"original-q08","type":"question","title":"Стукач Деда Мороза?","options":["Олень","Заяц","Снегурочка","Посох"],"correct":3,"duration":15,"media":"/media/shu-original-q08.png","layout":{}},
+    {"id":"original-q09","type":"question","title":"Самый короткий день в году?","options":["29 февраля","22 декабря","1 января","Сегодня"],"correct":2,"duration":15,"media":"/media/shu-original-q09.png","layout":{}},
+    {"id":"original-q10","type":"question","title":"Что было 1 января 1876 года?","options":["Наполеон стал отступать","Новый Год","Похмелье","Непомню"],"correct":1,"correctAnswers":[1,2],"duration":15,"media":"/media/shu-original-q10.png","layout":{}},
+    {"id":"original-q11","type":"question","title":"Почему Снегурочке нельзя замуж?","options":["Потому что она внучка","Потому что она не существует","Дедуля против","От трения может растаять"],"correct":3,"duration":15,"media":"/media/shu-original-q11.png","layout":{}},
+    {"id":"original-final","type":"leaderboard","title":"Итоги новогодней викторины","final":true,"layout":{}}
+  ]
+}

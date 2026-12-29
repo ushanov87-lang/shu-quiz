@@ -1,0 +1,57 @@
+{
+  "server_merge": {
+    "version": "0.3.0",
+    "source": "latest original-PDF workshop + supplied 0.2.0 WebSocket protocol",
+    "unit_tests": 37,
+    "js_tests": 20,
+    "ws_50_players": "passed: clocks, privacy, reconnect, answers, final",
+    "deployed_to_quiz_escalion_ru": false,
+    "github_actions_run": false
+  },
+  "build": "2026-12-29-original-v1",
+  "server_tests": 37,
+  "render_tests": 20,
+  "original_pdf": {"questions":11,"slides":15,"rankings_after_questions":[1,6,11],"multiple_correct":[1,2],"illustrations":"11 stills rendered from user PDF; GIF motion absent","same_screen_question_media_retained":true,"authoring_multiple_checkbox_save_verified":true,"second_correct_answer_browser_score_verified":true},
+  "included_updates": ["video_backgrounds", "lan_phone_test", "live_lobby_pills", "vertical_answer_charts", "all_participants_denominator", "zero_percent", "green_correct_red_wrong", "top_five_scroll_ranking", "score_growth_then_reorder", "group_move_resize_align", "grid_snap", "eight_color_palette", "extra_text_media_blocks", "hide_restore_elements", "undo_layout", "compact_mobile_no_question_media"],
+  "lan_api_authorization_test": true,
+  "studio_save_and_zip_roundtrip_test": true,
+  "real_phone_wifi_test": false,
+  "browser_ui": {
+    "drag_text": true,
+    "phone_preview": true,
+    "live_player_answer_reveal": true,
+    "display_result": true,
+    "audio_enable_button": true,
+    "video_background_upload": true,
+    "video_background_playback": true,
+    "intro_background_independent_of_questions": true,
+    "final_slide_video_picker": true
+    ,"studio_add_text_save": true,
+    "studio_row_palette": true,
+    "studio_real_answer_column_and_zero": true,
+    "studio_ranking": true
+  },
+  "windows_runtime_hash_verified": true,
+  "windows_exe_run": false,
+  "public_server_deployed": false,
+  "local_launcher_http_smoke": "passed using bundled pure-Python vendor on Linux",
+  "date": "2026-12-26",
+  "backgrounds": {
+    "roles": [
+      "intro",
+      "question",
+      "leaderboard",
+      "final"
+    ],
+    "formats": [
+      "PNG",
+      "JPEG",
+      "WebP",
+      "GIF",
+      "MP4",
+      "WebM"
+    ],
+    "archive_roundtrip": true,
+    "same_source_video_preserved": true
+  }
+}
